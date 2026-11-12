@@ -50,12 +50,13 @@ function comments_context( Engine $engine ) {
 		}
 	);
 
-	// KSES for comments.
+	// KSES for comments. Runs inside filter_context_content() so the
+	// allowlist filter sees the comments type, matching the pre-save path.
 	add_filter(
 		'wp_kses_allowed_html',
 		function ( $tags, $context ) use ( $engine ) {
 			if ( 'pre_comment_content' === $context ) {
-				$tags = $engine->get_kses_for_allowed_blocks( $tags );
+				$tags = $engine->filter_context_content( 'comments', 'get_kses_for_allowed_blocks', $tags );
 			}
 			return $tags;
 		},
