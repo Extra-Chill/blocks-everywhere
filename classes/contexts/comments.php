@@ -64,10 +64,11 @@ function comments_context( Engine $engine ) {
 	);
 
 	return [
-		'type'       => 'comments',
-		'textarea'   => '#comment',
-		'container'  => '.blocks-everywhere',
-		'trigger'    => 'comment_form_after',
-		'admin_hook' => 'comment.php',
+		'type'         => 'comments',
+		'textarea'     => '#comment',
+		'container'    => '.blocks-everywhere',
+		'trigger'      => 'comment_form_after',
+		'admin_hook'   => 'comment.php',
+		'body_classes' => true,
 	];
 }
