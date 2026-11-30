@@ -304,6 +304,30 @@ abstract class Handler {
 			$tags['br'] = [];
 		}
 
+		if ( in_array( 'core/heading', $allowed, true ) ) {
+			foreach ( [ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ] as $tag ) {
+				$tags[ $tag ] = wp_parse_args( [ 'class' => true ], $tags[ $tag ] ?? [] );
+			}
+		}
+
+		if ( in_array( 'core/table', $allowed, true ) ) {
+			foreach ( [ 'table', 'thead', 'tbody', 'tfoot', 'tr' ] as $tag ) {
+				$tags[ $tag ] = wp_parse_args( [ 'class' => true ], $tags[ $tag ] ?? [] );
+			}
+
+			foreach ( [ 'td', 'th' ] as $tag ) {
+				$tags[ $tag ] = wp_parse_args(
+					[
+						'class'   => true,
+						'colspan' => true,
+						'rowspan' => true,
+						'scope'   => true,
+					],
+					$tags[ $tag ] ?? []
+				);
+			}
+		}
+
 		if ( in_array( 'core/code', $allowed, true ) ) {
 			if ( ! isset( $tags['pre'] ) ) {
 				$tags['pre'] = [];
@@ -385,6 +409,96 @@ abstract class Handler {
 			$tags['ul']['class'] = true;
 			$tags['ol']['class'] = true;
 			$tags['li']['class'] = true;
+		}
+
+		if ( in_array( 'core/video', $allowed, true ) ) {
+			$tags['video'] = wp_parse_args(
+				[
+					'class'       => true,
+					'controls'    => true,
+					'height'      => true,
+					'loop'        => true,
+					'muted'       => true,
+					'playsinline' => true,
+					'poster'      => true,
+					'preload'     => true,
+					'src'         => true,
+					'width'       => true,
+				],
+				$tags['video'] ?? []
+			);
+		}
+
+		if ( in_array( 'core/audio', $allowed, true ) ) {
+			$tags['audio'] = wp_parse_args(
+				[
+					'class'    => true,
+					'controls' => true,
+					'loop'     => true,
+					'muted'    => true,
+					'preload'  => true,
+					'src'      => true,
+				],
+				$tags['audio'] ?? []
+			);
+		}
+
+		if ( in_array( 'core/video', $allowed, true ) || in_array( 'core/audio', $allowed, true ) ) {
+			$tags['source'] = wp_parse_args( [ 'src' => true, 'type' => true ], $tags['source'] ?? [] );
+			$tags['track']  = wp_parse_args(
+				[
+					'kind'    => true,
+					'label'   => true,
+					'src'     => true,
+					'srclang' => true,
+				],
+				$tags['track'] ?? []
+			);
+		}
+
+		if ( in_array( 'core/details', $allowed, true ) ) {
+			foreach ( [ 'details', 'summary' ] as $tag ) {
+				$tags[ $tag ] = wp_parse_args( [ 'class' => true ], $tags[ $tag ] ?? [] );
+			}
+		}
+
+		if ( in_array( 'core/search', $allowed, true ) ) {
+			$tags['form']  = wp_parse_args(
+				[
+					'action' => true,
+					'class'  => true,
+					'method' => true,
+					'role'   => true,
+				],
+				$tags['form'] ?? []
+			);
+			$tags['label'] = wp_parse_args( [ 'class' => true ], $tags['label'] ?? [] );
+
+			foreach ( [ 'input', 'button' ] as $tag ) {
+				$tags[ $tag ] = wp_parse_args(
+					[
+						'aria-label'  => true,
+						'class'       => true,
+						'id'          => true,
+						'name'        => true,
+						'placeholder' => true,
+						'required'    => true,
+						'type'        => true,
+						'value'       => true,
+					],
+					$tags[ $tag ] ?? []
+				);
+			}
+		}
+
+		if ( in_array( 'core/file', $allowed, true ) ) {
+			$tags['a'] = wp_parse_args( [ 'download' => true ], $tags['a'] ?? [] );
+		}
+
+		// Layout and colour wrappers appear in nearly every block.
+		if ( ! empty( $allowed ) ) {
+			$tags['div']  = wp_parse_args( [ 'class' => true ], $tags['div'] ?? [] );
+			$tags['span'] = wp_parse_args( [ 'class' => true ], $tags['span'] ?? [] );
 		}
 
 		// General formatting.
