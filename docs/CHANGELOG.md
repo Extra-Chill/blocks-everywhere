@@ -2,6 +2,11 @@
 
 All notable changes to Blocks Everywhere are documented in this file.
 
+## [3.6.3] - 2026-12-02
+
+### Fixed
+- mount EditorProvider on BE's registry (useSubRegistry=false)
+
 ## [3.6.2] - 2026-11-25
 
 ### Fixed
