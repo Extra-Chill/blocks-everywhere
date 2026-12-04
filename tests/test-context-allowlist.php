@@ -74,4 +74,20 @@ class Context_Allowlist_Test extends TestCase {
 		$this->assertSame( '', $this->engine->filter_context_content( 'bbpress', 'no_empty_block_content', '<!-- wp:rss /-->' ) );
 		$this->assertNotContains( 'core/rss', $GLOBALS['__rendered_blocks'] );
 	}
+
+	public function testCommentKsesSeesCommentsContext() {
+		add_filter(
+			'blocks_everywhere_allowed_blocks',
+			function ( $allowed, $type ) {
+				return 'comments' === $type ? array_merge( $allowed, [ 'core/image' ] ) : $allowed;
+			},
+			20,
+			2
+		);
+
+		$tags = apply_filters( 'wp_kses_allowed_html', [], 'pre_comment_content' );
+
+		$this->assertArrayHasKey( 'img', $tags );
+		$this->assertArrayHasKey( 'src', $tags['img'] );
+	}
 }
