@@ -53,6 +53,59 @@ class Context_Allowlist_Test extends TestCase {
 		$this->assertContains( 'core/paragraph', $GLOBALS['__rendered_blocks'] );
 	}
 
+	private function allow_blocks( array $blocks ) {
+		add_filter( 'blocks_everywhere_allowed_blocks', function () use ( $blocks ) {
+			return $blocks;
+		} );
+	}
+
+	private function comment_kses_tags() {
+		return apply_filters( 'wp_kses_allowed_html', [], 'pre_comment_content' );
+	}
+
+	public function testCommentKsesAllowsHeadingMarkup() {
+		$this->allow_blocks( [ 'core/paragraph', 'core/heading' ] );
+		$tags = $this->comment_kses_tags();
+
+		$this->assertArrayHasKey( 'h2', $tags );
+		$this->assertArrayHasKey( 'class', $tags['h2'] );
+	}
+
+	public function testCommentKsesOmitsHeadingMarkupWithoutItsBlock() {
+		$this->allow_blocks( [ 'core/paragraph' ] );
+
+		$this->assertArrayNotHasKey( 'h2', $this->comment_kses_tags() );
+	}
+
+	public function testCommentKsesAllowsTableMarkup() {
+		$this->allow_blocks( [ 'core/paragraph', 'core/table' ] );
+		$tags = $this->comment_kses_tags();
+
+		$this->assertArrayHasKey( 'table', $tags );
+		$this->assertArrayHasKey( 'colspan', $tags['td'] );
+		$this->assertArrayHasKey( 'rowspan', $tags['td'] );
+		$this->assertArrayHasKey( 'scope', $tags['th'] );
+	}
+
+	public function testCommentKsesAllowsMediaMarkup() {
+		$this->allow_blocks( [ 'core/paragraph', 'core/video', 'core/audio' ] );
+		$tags = $this->comment_kses_tags();
+
+		$this->assertArrayHasKey( 'src', $tags['video'] );
+		$this->assertArrayHasKey( 'controls', $tags['video'] );
+		$this->assertArrayHasKey( 'src', $tags['source'] );
+		$this->assertArrayHasKey( 'srclang', $tags['track'] );
+	}
+
+	public function testCommentKsesAllowsSearchMarkup() {
+		$this->allow_blocks( [ 'core/paragraph', 'core/search' ] );
+		$tags = $this->comment_kses_tags();
+
+		$this->assertArrayHasKey( 'method', $tags['form'] );
+		$this->assertArrayHasKey( 'placeholder', $tags['input'] );
+		$this->assertArrayHasKey( 'type', $tags['button'] );
+	}
+
 	public function testCommentsContextOptsIntoBodyClasses() {
 		// The comment form loads after <body>, so the scope classes must reach
 		// the page through the editor settings (#comments dark mode).
