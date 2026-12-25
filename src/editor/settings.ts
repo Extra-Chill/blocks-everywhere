@@ -147,8 +147,7 @@ function resolveAllowedBlocks( settings ) {
 function resolveInstanceBehaviorSettings( settings ) {
 	const allowedBlocks = settings?.blocksEverywhere?.blocks?.allowBlocks;
 	const formatTypes = ( select( richTextStore ) as any ).getFormatTypes();
-	settings.editor.blocksEverywhere = {
-		...( settings.editor.blocksEverywhere || {} ),
+	const behaviorSettings = {
 		allowHeading: ! Array.isArray( allowedBlocks ) || allowedBlocks.includes( 'core/heading' ),
 		allowUrlEmbed: settings?.allowUrlEmbed !== false,
 		allowedFormats: formatTypes
@@ -156,6 +155,22 @@ function resolveInstanceBehaviorSettings( settings ) {
 			.filter( ( formatName ) => ! disallowedFormatTypes.has( formatName ) ),
 		pastePlainText: settings?.pastePlainText === true,
 		replaceParagraphCode: settings?.replaceParagraphCode === true,
+	};
+
+	settings.editor.blocksEverywhere = {
+		...( settings.editor.blocksEverywhere || {} ),
+		...behaviorSettings,
+	};
+
+	// Core's `useSettings()` reads from `settings.__experimentalFeatures`,
+	// so the same values must also live there. Top-level editor settings are
+	// never consulted for these keys.
+	settings.editor.__experimentalFeatures = {
+		...( settings.editor.__experimentalFeatures || {} ),
+		blocksEverywhere: {
+			...( settings.editor.__experimentalFeatures?.blocksEverywhere || {} ),
+			...behaviorSettings,
+		},
 	};
 }
 
