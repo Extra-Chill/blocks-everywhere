@@ -2,6 +2,13 @@
 
 All notable changes to Blocks Everywhere are documented in this file.
 
+## [3.6.4] - 2026-12-25
+
+### Fixed
+- run comment KSES with the comments context active
+- cover heading, table, media and form block markup
+- publish paragraph behaviour settings where useSettings reads them
+
 ## [3.6.3] - 2026-12-02
 
 ### Fixed
